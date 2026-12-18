@@ -1,0 +1,25 @@
+const { body } = require('express-validator');
+const { ROLES } = require('../models/User');
+
+const registerValidator = [
+  body('name').trim().isLength({ min: 2, max: 100 }).withMessage('Name must be 2-100 characters'),
+  body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
+  body('password')
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters')
+    .matches(/[A-Z]/)
+    .withMessage('Password must contain at least one uppercase letter')
+    .matches(/[a-z]/)
+    .withMessage('Password must contain at least one lowercase letter')
+    .matches(/[0-9]/)
+    .withMessage('Password must contain at least one number'),
+  body('role').optional().isIn(ROLES).withMessage('Invalid role'),
+  body('department').optional({ nullable: true }).isMongoId().withMessage('Invalid department ID'),
+];
+
+const loginValidator = [
+  body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
+  body('password').notEmpty().withMessage('Password is required'),
+];
+
+module.exports = { registerValidator, loginValidator };
